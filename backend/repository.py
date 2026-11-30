@@ -19,10 +19,12 @@ from models import Attendee, Party
 # Internal helpers
 # ---------------------------------------------------------------------------
 
-def _generate_code(length: int = 6) -> str:
-    """Return a random uppercase alphanumeric code, e.g. 'A3KZ91'."""
+def _generate_code(length: int = 8) -> str:
+    """Return a random uppercase alphanumeric code with dash, e.g. 'A3KZ-91YV'."""
     chars = string.ascii_uppercase + string.digits
-    return "".join(random.choices(chars, k=length))
+    code = "".join(random.choices(chars, k=length))
+    # Format as XXXX-XXXX
+    return code[:4] + '-' + code[4:]
 
 
 def _unique_code() -> str:
@@ -61,13 +63,24 @@ def create_party(title: str, organizer_name: str, location: str = None, starts_a
 def get_party_by_code(code: str) -> Party | None:
     """
     Return the Party with the given invite code, or None if not found.
+    Accepts both formats: with dash (A3KZ-91) or without (A3KZ91).
 
     Example:
-        party = get_party_by_code("A3KZ91")
+        party = get_party_by_code("A3KZ-91")
         if party is None:
             return "Invalid code", 404
     """
-    return Party.query.filter_by(code=code.upper()).first()
+    # Normalize: uppercase, remove dashes and spaces
+    import re
+    normalized = re.sub(r"[^A-Za-z0-9]", "", code or "").upper()
+    
+    # Try to find by exact match (with dash format XXXX-XXXX)
+    # Since we store codes with dashes, we need to convert back
+    if len(normalized) >= 4:
+        with_dash = normalized[:4] + "-" + normalized[4:]
+        return Party.query.filter_by(code=with_dash).first()
+    
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -161,3 +174,79 @@ def get_other_costumes(party_code: str, attendee_id: int) -> list[list[str]]:
     )
 
     return [a.costume_keywords.split(",") for a in others]
+
+
+def get_similar_costumes(party_code: str, keywords: list[str]) -> dict:
+    """
+    Find costumes with IDENTICAL keywords in the party.
+    Returns list of attendees with their matching keywords.
+    
+    Returns:
+        {
+            "similar": [
+                {
+                    "name": "Alice",
+                    "keywords": ["vampire", "cape", "red"],
+                    "matching_keywords": ["vampire", "cape"]
+                }
+            ],
+            "collision": True  # True if any matching keywords found
+        }
+    """
+    party = get_party_by_code(party_code)
+    if party is None:
+        raise ValueError(f"No party found with code '{party_code}'.")
+
+    # Get all attendees in party with costumes
+    attendees_in_party = (
+        Attendee.query
+        .filter(
+            Attendee.party_id == party.id,
+            Attendee.status == "going",
+            Attendee.costume_keywords != ""
+        )
+        .all()
+    )
+    
+    # Normalize input keywords
+    my_keywords_set = set(kw.strip().lower() for kw in keywords if kw.strip())
+    
+    similar_list = []
+    for attendee in attendees_in_party:
+        other_keywords = set(kw.strip().lower() for kw in attendee.costume_keywords.split(",") if kw.strip())
+        
+        # Find matching keywords (intersection)
+        matching = my_keywords_set & other_keywords
+        
+        if matching:
+            similar_list.append({
+                "name": attendee.name,
+                "keywords": list(other_keywords),
+                "matching_keywords": list(matching)
+            })
+    
+    return {
+        "similar": similar_list,
+        "collision": len(similar_list) > 0
+    }
+
+
+def delete_party(party_id: int) -> bool:
+    """
+    Delete a party and all its attendees.
+    Returns True if successful.
+    
+    Example:
+        delete_party(party_id=1)
+    """
+    party = db.session.get(Party, party_id)
+    if party is None:
+        raise ValueError(f"No party found with id {party_id}.")
+    
+    # Delete all attendees in this party
+    Attendee.query.filter_by(party_id=party_id).delete()
+    
+    # Delete the party
+    db.session.delete(party)
+    db.session.commit()
+    return True

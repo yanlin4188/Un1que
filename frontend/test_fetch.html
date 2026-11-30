@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Fetch Test</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .log {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        h1 {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <h1>Fetch Test - Room Creation</h1>
+    <button onclick="testFetch()">Test POST /api/parties</button>
+    <button onclick="clearLog()">Clear Log</button>
+    
+    <div id="log" class="log"></div>
+    
+    <script>
+        const logDiv = document.getElementById('log');
+        
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.textContent += `[${timestamp}] ${message}\n`;
+            console.log(message);
+        }
+        
+        function clearLog() {
+            logDiv.textContent = '';
+        }
+        
+        async function testFetch() {
+            clearLog();
+            log('=== Starting fetch test ===');
+            
+            const backendUrl = 'http://localhost:5001';
+            const fetchUrl = backendUrl + '/api/parties';
+            
+            const payload = {
+                title: 'Costume Party',
+                organizer_name: 'hi'
+            };
+            
+            log(`Backend URL: ${backendUrl}`);
+            log(`Fetch URL: ${fetchUrl}`);
+            log(`Payload: ${JSON.stringify(payload)}`);
+            log('');
+            
+            try {
+                log('Sending fetch request...');
+                const response = await fetch(fetchUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                log('✓ Response received!');
+                log(`Status: ${response.status}`);
+                log(`OK: ${response.ok}`);
+                log(`Headers:`);
+                response.headers.forEach((value, key) => {
+                    log(`  ${key}: ${value}`);
+                });
+                
+                const contentType = response.headers.get('content-type');
+                log(`\nContent-Type: ${contentType}`);
+                
+                if (!response.ok) {
+                    log(`\n⚠ Response not OK!`);
+                    const text = await response.text();
+                    log(`Text: ${text}`);
+                    return;
+                }
+                
+                if (!contentType || !contentType.includes('application/json')) {
+                    log(`\n⚠ Response is not JSON!`);
+                    const text = await response.text();
+                    log(`Text: ${text}`);
+                    return;
+                }
+                
+                log('\nParsing JSON...');
+                const data = await response.json();
+                log(`✓ JSON parsed successfully`);
+                log(`Data: ${JSON.stringify(data, null, 2)}`);
+                
+                if (data.success) {
+                    log(`\n✓✓✓ SUCCESS! Party code: ${data.party.code}`);
+                } else {
+                    log(`\n⚠ Not successful: ${data.message}`);
+                }
+            } catch (error) {
+                log(`✗ Exception caught!`);
+                log(`Error: ${error.message}`);
+                log(`Stack: ${error.stack}`);
+            }
+        }
+        
+        log('Test page loaded. Click "Test POST /api/parties" to start.');
+    </script>
+</body>
+</html>

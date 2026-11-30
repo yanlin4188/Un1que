@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Check Costume - Un1que</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f4e8c1;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: #5a2d7a;
+            font-family: 'UnifrakturMaguntia', serif;
+            font-size: 36px;
+            margin: 0 0 10px 0;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .form-group {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #5a2d7a;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #5a2d7a;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+            box-sizing: border-box;
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #FF8C00;
+            box-shadow: 0 0 10px rgba(255, 140, 0, 0.3);
+        }
+
+        textarea::placeholder {
+            color: #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, orange, brown);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(255, 140, 0, 0.5);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        #message {
+            margin-top: 15px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        .result-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        .result-title {
+            color: #5a2d7a;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .collision-found {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .collision-found.clash {
+            background: rgba(220, 53, 69, 0.1);
+            border-left: 4px solid #d9534f;
+            color: #d9534f;
+        }
+
+        .collision-found.similar {
+            background: rgba(255, 140, 0, 0.1);
+            border-left: 4px solid #FF8C00;
+            color: #FF8C00;
+        }
+
+        .collision-found.unique {
+            background: rgba(92, 184, 92, 0.1);
+            border-left: 4px solid #5cb85c;
+            color: #5cb85c;
+        }
+
+        .collision-found strong {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .keywords-list {
+            background: #f9f9f9;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .keywords-list strong {
+            display: inline;
+        }
+
+        .home-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: linear-gradient(45deg, orange, brown);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .home-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 140, 0, 0.5);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content h2 {
+            color: #d9534f;
+            margin-top: 0;
+            font-size: 28px;
+        }
+
+        .modal-content p {
+            color: #666;
+            font-size: 16px;
+            margin: 20px 0;
+        }
+
+        .modal-content button {
+            background: linear-gradient(45deg, orange, brown);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .modal-content button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 140, 0, 0.5);
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        window.BACKEND_URL = 'http://localhost:5001';
+    </script>
+
+    <a href="index.html" class="home-btn">← Home</a>
+
+    <div class="container">
+        <div class="header">
+            <h1>🎃 Check Your Costume 🎃</h1>
+            <p class="subtitle">Enter keywords describing your costume and check for collisions</p>
+        </div>
+
+        <div class="form-group">
+            <label for="costume">Costume Description or Keywords:</label>
+            <textarea 
+                id="costume" 
+                placeholder="E.g.: vampire, red cape, fangs..."
+                onkeypress="if(event.ctrlKey && event.key === 'Enter') checkCostume()"
+            ></textarea>
+            <button onclick="checkCostume()">Check for Collisions →</button>
+            <div id="message"></div>
+        </div>
+
+        <div class="result-box" id="resultBox">
+            <div class="result-title">Results:</div>
+            <div id="resultContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal for party finished -->
+    <div id="partyFinishedModal" class="modal">
+        <div class="modal-content">
+            <h2>🎉 Party Finished!</h2>
+            <p>The organizer has ended the party.</p>
+            <p>Thank you for attending!</p>
+            <button onclick="goHome()">Back to Home</button>
+        </div>
+    </div>
+
+    <script src="costume_check.js"></script>
+</body>
+
+</html>

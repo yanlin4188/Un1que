@@ -42,7 +42,8 @@ def test_create_party_adds_organizer_as_guest(client):
     data = make_party(client)
     assert data["success"] is True
     party = data["party"]
-    assert len(party["code"]) == 6
+    assert len(party["code"]) == 9  # 8 chars + dash (XXXX-XXXX)
+    assert "-" in party["code"]
     assert party["organizer_name"] == "Alice"
     assert party["starts_at"] == "2026-10-31T20:00:00"
     assert party["member_count"] == 1
@@ -196,3 +197,23 @@ def test_serves_frontend(client):
     assert b"Un1que" in client.get("/").data
     assert client.get("/style.css").status_code == 200
     assert client.get("/join_room.html").status_code == 200
+
+
+def test_finish_party_deletes_party(client):
+    """Test that finishing a party deletes it from database"""
+    # Create a party
+    data = make_party(client)
+    code = data["party"]["code"]
+    
+    # Verify party exists
+    res = client.get(f"/api/parties/{code}")
+    assert res.status_code == 200
+    
+    # Finish the party
+    res = client.post(f"/api/parties/{code}/finish")
+    assert res.status_code == 200
+    assert res.get_json()["success"] is True
+    
+    # Verify party is deleted
+    res = client.get(f"/api/parties/{code}")
+    assert res.status_code == 404

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Un1que - Automated Test</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #5a2d7a;
+            padding-bottom: 10px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-title {
+            font-weight: bold;
+            color: #5a2d7a;
+            margin-bottom: 10px;
+        }
+        .test-log {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 3px;
+            margin: 10px 0;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .log-line {
+            margin: 2px 0;
+            padding: 2px 0;
+        }
+        .log-success {
+            color: #5cb85c;
+        }
+        .log-error {
+            color: #d9534f;
+        }
+        .log-info {
+            color: #666;
+        }
+        button {
+            padding: 10px 20px;
+            background: #5a2d7a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px 5px 5px 0;
+        }
+        button:hover {
+            background: #3d1f54;
+        }
+        .status {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .status.pass {
+            background: rgba(92, 184, 92, 0.1);
+            border: 1px solid #5cb85c;
+            color: #5cb85c;
+        }
+        .status.fail {
+            background: rgba(217, 83, 79, 0.1);
+            border: 1px solid #d9534f;
+            color: #d9534f;
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        window.BACKEND_URL = 'http://localhost:5001';
+    </script>
+
+    <div class="container">
+        <h1>🎃 Un1que - Automated Test Suite 🎃</h1>
+        
+        <div class="test-section">
+            <div class="test-title">Test Controls</div>
+            <button onclick="testAll()">Run All Tests</button>
+            <button onclick="clearAllLogs()">Clear Logs</button>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">1. Backend Health</div>
+            <button onclick="testHealth()">Test Health Endpoint</button>
+            <div id="log-health" class="test-log"></div>
+            <div id="status-health"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">2. Create Party</div>
+            <button onclick="testCreateParty()">Create Party</button>
+            <div id="log-create" class="test-log"></div>
+            <div id="status-create"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">3. Join Party</div>
+            <button onclick="testJoinParty()">Join Party</button>
+            <div id="log-join" class="test-log"></div>
+            <div id="status-join"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">4. Full End-to-End Flow</div>
+            <button onclick="testE2E()">Run E2E Test</button>
+            <div id="log-e2e" class="test-log"></div>
+            <div id="status-e2e"></div>
+        </div>
+    </div>
+
+    <script>
+        // Global state for E2E test
+        let testState = {
+            partyCode: null,
+            organizerId: null,
+            guestId: null
+        };
+
+        function log(section, message, type = 'info') {
+            const logDiv = document.getElementById(`log-${section}`);
+            if (!logDiv) return;
+            
+            const line = document.createElement('div');
+            line.className = `log-line log-${type}`;
+            line.textContent = message;
+            logDiv.appendChild(line);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function setStatus(section, success, message) {
+            const statusDiv = document.getElementById(`status-${section}`);
+            if (!statusDiv) return;
+            
+            statusDiv.className = `status ${success ? 'pass' : 'fail'}`;
+            statusDiv.textContent = `${success ? '✅ PASS' : '❌ FAIL'}: ${message}`;
+        }
+
+        function clearAllLogs() {
+            document.querySelectorAll('.test-log').forEach(div => div.textContent = '');
+            document.querySelectorAll('.status').forEach(div => div.textContent = '');
+        }
+
+        async function testHealth() {
+            log('health', 'Testing /api/health...', 'info');
+            try {
+                const res = await fetch(window.BACKEND_URL + '/api/health');
+                const data = await res.json();
+                
+                if (data.success) {
+                    log('health', '✓ Backend is healthy', 'success');
+                    setStatus('health', true, 'Backend responding');
+                } else {
+                    log('health', '✗ Unexpected response', 'error');
+                    setStatus('health', false, 'Invalid response');
+                }
+            } catch (e) {
+                log('health', `✗ Error: ${e.message}`, 'error');
+                setStatus('health', false, e.message);
+            }
+        }
+
+        async function testCreateParty() {
+            log('create', 'Creating party...', 'info');
+            try {
+                const res = await fetch(window.BACKEND_URL + '/api/parties', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: 'Test Party',
+                        organizer_name: 'TestOrganizer',
+                        location: '',
+                        starts_at: null
+                    })
+                });
+
+                const data = await res.json();
+                
+                if (data.success && data.party && data.party.code) {
+                    testState.partyCode = data.party.code;
+                    testState.organizerId = data.attendee.id;
+                    
+                    log('create', `✓ Party created: ${data.party.code}`, 'success');
+                    log('create', `✓ Organizer ID: ${data.attendee.id}`, 'success');
+                    setStatus('create', true, `Party code: ${data.party.code}`);
+                } else {
+                    log('create', `✗ Failed: ${data.message}`, 'error');
+                    setStatus('create', false, data.message);
+                }
+            } catch (e) {
+                log('create', `✗ Error: ${e.message}`, 'error');
+                setStatus('create', false, e.message);
+            }
+        }
+
+        async function testJoinParty() {
+            if (!testState.partyCode) {
+                log('join', '⚠ Please create a party first', 'error');
+                setStatus('join', false, 'No party code available');
+                return;
+            }
+
+            log('join', `Joining party ${testState.partyCode}...`, 'info');
+            try {
+                const res = await fetch(`${window.BACKEND_URL}/api/parties/${testState.partyCode}/join`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: 'TestGuest' })
+                });
+
+                const data = await res.json();
+                
+                if (data.success && data.attendee && data.attendee.id) {
+                    testState.guestId = data.attendee.id;
+                    
+                    log('join', `✓ Guest joined: ${data.attendee.name}`, 'success');
+                    log('join', `✓ Guest ID: ${data.attendee.id}`, 'success');
+                    setStatus('join', true, `Guest ID: ${data.attendee.id}`);
+                } else {
+                    log('join', `✗ Failed: ${data.message}`, 'error');
+                    setStatus('join', false, data.message);
+                }
+            } catch (e) {
+                log('join', `✗ Error: ${e.message}`, 'error');
+                setStatus('join', false, e.message);
+            }
+        }
+
+        async function testE2E() {
+            log('e2e', 'Starting E2E test...', 'info');
+            clearAllLogs();
+            
+            try {
+                // 1. Create party
+                log('e2e', '1. Creating party...', 'info');
+                let res = await fetch(window.BACKEND_URL + '/api/parties', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: 'E2E Test Party',
+                        organizer_name: 'Alice',
+                        location: '',
+                        starts_at: null
+                    })
+                });
+                let data = await res.json();
+                const partyCode = data.party.code;
+                const orgId = data.attendee.id;
+                log('e2e', `   ✓ Party created: ${partyCode}`, 'success');
+
+                // 2. Guest joins
+                log('e2e', '2. Guest joining...', 'info');
+                res = await fetch(`${window.BACKEND_URL}/api/parties/${partyCode}/join`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: 'Bob' })
+                });
+                data = await res.json();
+                const guestId = data.attendee.id;
+                log('e2e', `   ✓ Guest joined: Bob (ID: ${guestId})`, 'success');
+
+                // 3. Organizer submits costume
+                log('e2e', '3. Organizer submitting costume...', 'info');
+                res = await fetch(`${window.BACKEND_URL}/api/parties/${partyCode}/attendees/${orgId}/costume`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ description: 'vampire, red cape' })
+                });
+                data = await res.json();
+                const orgLevel = data.result.level;
+                log('e2e', `   ✓ Organizer level: ${orgLevel}`, orgLevel === 'unique' ? 'success' : 'error');
+
+                // 4. Guest submits DIFFERENT costume
+                log('e2e', '4. Guest submitting different costume...', 'info');
+                res = await fetch(`${window.BACKEND_URL}/api/parties/${partyCode}/attendees/${guestId}/costume`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ description: 'witch, broomstick' })
+                });
+                data = await res.json();
+                const guestLevel1 = data.result.level;
+                log('e2e', `   ✓ Guest level: ${guestLevel1}`, guestLevel1 === 'unique' ? 'success' : 'error');
+
+                // 5. Guest submits SAME costume as organizer
+                log('e2e', '5. Guest resubmitting organizer\'s costume...', 'info');
+                res = await fetch(`${window.BACKEND_URL}/api/parties/${partyCode}/attendees/${guestId}/costume`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ description: 'vampire, red cape' })
+                });
+                data = await res.json();
+                const guestLevel2 = data.result.level;
+                const clashCount = data.result.clash_count;
+                log('e2e', `   ✓ Guest level: ${guestLevel2}`, guestLevel2 === 'clash' ? 'success' : 'error');
+                log('e2e', `   ✓ Clash count: ${clashCount}`, clashCount === 1 ? 'success' : 'error');
+
+                // Final check
+                if (orgLevel === 'unique' && guestLevel1 === 'unique' && guestLevel2 === 'clash' && clashCount === 1) {
+                    log('e2e', '✓ ALL E2E TESTS PASSED!', 'success');
+                    setStatus('e2e', true, 'All collision detection tests passed');
+                } else {
+                    log('e2e', '✗ Some tests failed', 'error');
+                    setStatus('e2e', false, 'Some assertions failed');
+                }
+            } catch (e) {
+                log('e2e', `✗ Error: ${e.message}`, 'error');
+                setStatus('e2e', false, e.message);
+            }
+        }
+
+        async function testAll() {
+            clearAllLogs();
+            await testHealth();
+            await new Promise(r => setTimeout(r, 500));
+            await testCreateParty();
+            await new Promise(r => setTimeout(r, 500));
+            await testJoinParty();
+            await new Promise(r => setTimeout(r, 500));
+            await testE2E();
+        }
+
+        // Auto-run on load
+        window.addEventListener('load', () => {
+            log('health', 'Page ready. Click "Run All Tests" to begin.', 'info');
+        });
+    </script>
+</body>
+
+</html>

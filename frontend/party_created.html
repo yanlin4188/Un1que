@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Party Created - Un1que</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f4e8c1;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 60px 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+        }
+
+        h1 {
+            color: #5a2d7a;
+            font-family: 'UnifrakturMaguntia', serif;
+            font-size: 36px;
+            margin: 0 0 20px 0;
+        }
+
+        .success-message {
+            color: #5cb85c;
+            font-size: 18px;
+            margin: 20px 0;
+        }
+
+        .party-code-box {
+            background: linear-gradient(90deg, #5a2d7a 0%, #4a2060 100%);
+            color: #FF8C00;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+        }
+
+        .code-label {
+            color: #FFD700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .code-value {
+            font-size: 48px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 4px;
+            text-shadow: 0 0 10px rgba(255, 140, 0, 0.5);
+        }
+
+        .instructions {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: left;
+            border-left: 4px solid #FF8C00;
+        }
+
+        .instructions h3 {
+            color: #5a2d7a;
+            margin-top: 0;
+        }
+
+        .instructions p {
+            color: #666;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .instructions code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #333;
+        }
+
+        .button-group {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-home {
+            background: linear-gradient(45deg, orange, brown);
+            color: white;
+        }
+
+        .btn-home:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 140, 0, 0.5);
+        }
+
+        .btn-share {
+            background: #5a2d7a;
+            color: white;
+        }
+
+        .btn-share:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(90, 45, 122, 0.5);
+        }
+
+        .btn-finish {
+            background: linear-gradient(45deg, #d9534f, #c9302c);
+            color: white;
+        }
+
+        .btn-finish:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(217, 83, 79, 0.5);
+        }
+
+        .btn-finish:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        window.BACKEND_URL = 'http://localhost:5001';
+    </script>
+
+    <div class="container">
+        <h1>🎃 Party Created! 🎃</h1>
+        
+        <p class="success-message">✓ Your costume party has been successfully created!</p>
+
+        <div class="party-code-box">
+            <div class="code-label">Share this code with guests:</div>
+            <div class="code-value" id="partyCode">XXXX-XXXX</div>
+        </div>
+
+        <div class="instructions">
+            <h3>How it works:</h3>
+            <p>
+                1. Share the code <code id="codeForCopy">XXXX-XXXX</code> with your guests<br>
+                2. Guests enter their name and costume keywords<br>
+                3. The system checks for costume collisions<br>
+                4. Everyone can see if they're matching anyone else
+            </p>
+        </div>
+
+        <div class="button-group">
+            <a href="index.html"><button class="btn-home">← Back Home</button></a>
+            <button class="btn-share" onclick="copyCode()">📋 Copy Code</button>
+            <button class="btn-finish" onclick="finishParty()">🏁 Finish Party</button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Load party code from query parameter or sessionStorage
+         */
+        function loadPartyCode() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const code = urlParams.get('code') || sessionStorage.getItem('partyCode');
+            
+            if (code) {
+                document.getElementById('partyCode').textContent = code;
+                document.getElementById('codeForCopy').textContent = code;
+                sessionStorage.setItem('partyCode', code);
+            }
+        }
+
+        /**
+         * Copy party code to clipboard
+         */
+        function copyCode() {
+            const code = document.getElementById('partyCode').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('Party code copied to clipboard! 📋');
+            }).catch(() => {
+                alert('Failed to copy code. Here it is: ' + code);
+            });
+        }
+
+        /**
+         * Finish party - delete from database and kick out all guests
+         */
+        async function finishParty() {
+            const code = document.getElementById('partyCode').textContent;
+            
+            if (!code || code === 'XXXX-XXXX') {
+                alert('No party code found');
+                return;
+            }
+
+            if (!confirm('Are you sure? This will end the party and kick out all guests. This cannot be undone.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(window.BACKEND_URL + '/api/parties/' + code + '/finish', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('🎉 Party finished! All guests have been notified.');
+                    // Clear session storage
+                    sessionStorage.clear();
+                    // Redirect to home
+                    window.location.href = 'index.html';
+                } else {
+                    alert('Error: ' + (data.message || 'Failed to finish party'));
+                }
+            } catch (error) {
+                console.error('Error finishing party:', error);
+                alert('Error: ' + error.message);
+            }
+        }
+
+        window.addEventListener('load', loadPartyCode);
+    </script>
+</body>
+
+</html>
