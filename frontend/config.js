@@ -16,7 +16,7 @@
  *
  * Precedence:
  *   1. window.UN1QUE_API_BASE set before this file loads (always wins).
- *   2. http://<loopback host>:5001 when the page is on any other loopback port.
+ *   2. http://<loopback host>:5001 when the page is on any other loopback port or file://.
  *   3. "" (same origin) — Flask's own origin, and production.
  *
  * Port 5000 is deliberately never used: on macOS it belongs to the AirPlay
@@ -28,17 +28,18 @@
   if (typeof global.UN1QUE_API_BASE === 'string') return; // explicit override wins
 
   const BACKEND_PORT = 5001;
+  const protocol = global.location.protocol;
   const host = global.location.hostname;
   const port = global.location.port;
+  
   // Loopback spellings a browser may report (IPv6 usually keeps its brackets).
   const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '::1', '[::1]'];
   const apiHost = host === '::1' ? '[::1]' : host;
 
-  // On this machine the API is the Flask app on :5001. Any other loopback
-  // origin — IDE preview pane, static dev server, stale :5000 tab — is not
-  // the API, so target :5001 explicitly instead of assuming same-origin.
-  if (LOOPBACK_HOSTS.indexOf(host) !== -1 && port !== String(BACKEND_PORT)) {
-    global.UN1QUE_API_BASE = 'http://' + apiHost + ':' + BACKEND_PORT;
+  // If opened as file:// (IDE editor, Kiro preview), or on a different loopback
+  // port, point to the Flask backend at :5001.
+  if (protocol === 'file:' || (LOOPBACK_HOSTS.indexOf(host) !== -1 && port !== String(BACKEND_PORT))) {
+    global.UN1QUE_API_BASE = 'http://127.0.0.1:' + BACKEND_PORT;
   } else {
     global.UN1QUE_API_BASE = '';
   }

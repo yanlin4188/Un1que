@@ -25,7 +25,13 @@ async function createParty() {
         });
 
         if (data.party && data.party.code) {
-            window.location.href = `party_created.html?code=${data.party.code}`;
+            // Store party info in sessionStorage for the room page
+            sessionStorage.setItem('partyCode', data.party.code);
+            sessionStorage.setItem('attendeeId', data.attendee.id);
+            sessionStorage.setItem('organizerName', organizerName);
+            
+            // Go directly to room page
+            window.location.href = `room.html`;
         } else {
             messageDiv.innerHTML = `<span style="color: #d9534f;">❌ Error: ${data.message || 'Unknown error'}</span>`;
         }
