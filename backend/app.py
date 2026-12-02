@@ -380,6 +380,6 @@ def create_app(config: dict | None = None) -> Flask:
 if __name__ == "__main__":
     create_app().run(
         host=os.environ.get("HOST", "127.0.0.1"),
-        port=int(os.environ.get("PORT", "5000")),
+        port=int(os.environ.get("PORT", "5001")),
         debug=os.environ.get("FLASK_DEBUG", "1") == "1",
     )
