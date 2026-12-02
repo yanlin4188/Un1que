@@ -18,6 +18,8 @@ class Party(db.Model):
     location       = db.Column(db.String(200))
     starts_at      = db.Column(db.DateTime)
     ended_at       = db.Column(db.DateTime)  # Soft delete; NULL = active
+    # 3-digit password required to finish the party (NULL = no password required)
+    finish_password = db.Column(db.String(10), nullable=True, default=None)
 
     # Backref lets us do party.attendees to get the list of Attendee rows.
     # cascade="all, delete-orphan" ensures attendees are deleted when party is deleted

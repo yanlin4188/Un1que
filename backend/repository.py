@@ -44,12 +44,15 @@ def _unique_code() -> str:
 # Party functions
 # ---------------------------------------------------------------------------
 
-def create_party(title: str, organizer_name: str, location: str = None, starts_at=None) -> Party:
+def create_party(title: str, organizer_name: str, location: str = None, starts_at=None, finish_password: str = None) -> Party:
     """
     Create a new party and return it.
 
+    Args:
+        finish_password: Optional 3-digit numeric password for finishing the party.
+
     Example:
-        party = create_party("Halloween Bash", "Alice", location="123 Main St")
+        party = create_party("Halloween Bash", "Alice", location="123 Main St", finish_password="123")
         print(party.code)   # e.g. "A3KZ91"
     """
     party = Party(
@@ -58,6 +61,7 @@ def create_party(title: str, organizer_name: str, location: str = None, starts_a
         organizer_name=organizer_name,
         location=location,
         starts_at=starts_at,
+        finish_password=finish_password,
     )
     db.session.add(party)
     db.session.commit()

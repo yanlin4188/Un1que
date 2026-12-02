@@ -106,11 +106,17 @@ function goHome() {
 window.addEventListener('load', () => {
     const partyCode = sessionStorage.getItem('partyCode');
     const attendeeId = sessionStorage.getItem('attendeeId');
+    const finishPassword = sessionStorage.getItem('finishPassword');
 
     if (!partyCode || !attendeeId) {
         alert('Party not found. Please join a party first.');
         window.location.href = 'join_room.html';
         return;
+    }
+
+    // Show finish button if organizer has a password set
+    if (finishPassword) {
+        document.getElementById('finishButtonContainer').style.display = 'block';
     }
 
     partyCheckInterval = setInterval(checkIfPartyFinished, 2000);
@@ -119,3 +125,60 @@ window.addEventListener('load', () => {
 window.addEventListener('beforeunload', () => {
     if (partyCheckInterval) clearInterval(partyCheckInterval);
 });
+
+/**
+ * Show the password modal to confirm finishing the party.
+ */
+function confirmFinishParty() {
+    document.getElementById('passwordModal').style.display = 'block';
+    document.getElementById('finishPasswordInput').focus();
+}
+
+/**
+ * Close the password modal.
+ */
+function closePasswordModal() {
+    document.getElementById('passwordModal').style.display = 'none';
+    document.getElementById('finishPasswordInput').value = '';
+}
+
+/**
+ * Submit the password and finish the party.
+ */
+async function submitFinishParty() {
+    const password = document.getElementById('finishPasswordInput').value.trim();
+    const partyCode = sessionStorage.getItem('partyCode');
+
+    if (!password) {
+        alert('Please enter the password.');
+        return;
+    }
+
+    try {
+        const data = await Un1queApi.post(`/api/parties/${partyCode}/finish`, { password });
+        
+        if (data.success) {
+            closePasswordModal();
+            alert('Party finished! All guests kicked out.');
+            sessionStorage.clear();
+            window.location.href = 'index.html';
+        } else {
+            alert(data.message || 'Failed to finish party.');
+        }
+    } catch (error) {
+        if (error.status === 403) {
+            alert('Incorrect password.');
+        } else {
+            alert(error.message || 'Error finishing party.');
+        }
+        document.getElementById('finishPasswordInput').value = '';
+    }
+}
+
+// Close modal when clicking outside
+window.onclick = function (event) {
+    const modal = document.getElementById('passwordModal');
+    if (event.target === modal) {
+        closePasswordModal();
+    }
+};

@@ -104,6 +104,7 @@ Create a party; the organizer is added as the first attendee (status `going`).
 | `organizer_name` | string | yes      | ≤ 80 chars, non-blank.                       |
 | `location`       | string | no       | ≤ 200 chars.                                 |
 | `starts_at`      | string | no       | ISO 8601; tz-aware values stored as UTC.     |
+| `finish_password`| string | no       | 3-digit numeric password (e.g. `"123"`).     |
 
 - **201** → `{"success": true, "party": {...}, "attendee": {...}}`
 - **400** → missing/blank `title` or `organizer_name`, over-length field, or
@@ -143,11 +144,33 @@ name in the same party returns the existing attendee rather than duplicating.
 Hard-delete the party and all its attendees (cascade). Guests polling
 `GET /api/parties/<code>` will then receive 404.
 
+**Request body** (optional)
+
+| Field    | Type   | Required | Notes                                      |
+|----------|--------|----------|--------------------------------------------|
+| `password` | string | no       | Required if party was created with a password. |
+
 - **200** → `{"success": true, "message": "Party has been finished and deleted"}`
+- **403** → password required or incorrect.
 - **404** → party not found.
 
-> No authentication today — any caller who knows the code can finish the party.
-> See "Known gaps" below.
+> If a party has a `finish_password`, it must be provided to finish the party.
+> Any caller without the correct password receives 403.
+
+---
+
+### POST `/api/parties/<code>/verify-password`
+Check if a password is correct for a party (without finishing it).
+
+**Request body**
+
+| Field    | Type   | Required | Rules                    |
+|----------|--------|----------|--------------------------|
+| `password` | string | yes      | 3-digit numeric string.  |
+
+- **200** → `{"success": true, "message": "Password correct"}`
+- **403** → password incorrect or missing.
+- **404** → party not found.
 
 ---
 

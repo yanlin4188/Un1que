@@ -226,8 +226,14 @@ def create_party():
     organizer = _text(data, "organizer_name", MAX_NAME)
     location = _text(data, "location", MAX_LOCATION, required=False)
     starts_at = _datetime(data, "starts_at")
+    finish_password = data.get("finish_password")
+    
+    # Validate password if provided: must be 3 digits
+    if finish_password is not None:
+        if not isinstance(finish_password, str) or not re.match(r"^\d{3}$", finish_password):
+            raise ApiError("finish_password must be a 3-digit string (e.g. '123')")
 
-    party = repo.create_party(title, organizer, location=location, starts_at=starts_at)
+    party = repo.create_party(title, organizer, location=location, starts_at=starts_at, finish_password=finish_password)
     organizer_guest = repo.join_party(party.code, organizer)  # organizer wears a costume too
     return ok(201, party=party_to_dict(party), attendee=attendee_to_dict(organizer_guest))
 
@@ -245,10 +251,34 @@ def join_party(code):
     return ok(201, party=party_to_dict(party), attendee=attendee_to_dict(attendee))
 
 
+@api.post("/parties/<code>/verify-password")
+def verify_password(code):
+    """Check if a password is correct for a party."""
+    party = _party_or_404(code)
+    data = _json_body()
+    password = data.get("password", "").strip()
+    
+    if not party.finish_password:
+        return fail("This party does not have a password", 403)
+    
+    if password != party.finish_password:
+        return fail("Incorrect password", 403)
+    
+    return ok(message="Password correct")
+
+
 @api.post("/parties/<code>/finish")
 def finish_party(code):
-    """Delete a party and all its attendees. Organizer only."""
+    """Delete a party and all its attendees. Requires password if one was set."""
     party = _party_or_404(code)
+    data = _json_body()
+    password = data.get("password", "").strip()
+    
+    # If party has a password, it must be provided and correct
+    if party.finish_password:
+        if password != party.finish_password:
+            return fail("Password required to finish this party", 403)
+    
     repo.delete_party(party.code)
     return ok(message="Party has been finished and deleted")
 
