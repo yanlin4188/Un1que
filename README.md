@@ -76,7 +76,7 @@ cp .env.example .env
 | Variable       | Default               | Purpose                                    |
 |----------------|-----------------------|--------------------------------------------|
 | `HOST`         | `127.0.0.1`           | Address the server binds to                |
-| `PORT`         | `5000`                | Port the server listens on                 |
+| `PORT`         | `5001`                | Port the server listens on                 |
 | `FLASK_DEBUG`  | `1`                   | `1` = reloader/debugger on, `0` = off      |
 | `DATABASE_URL` | `sqlite:///party.db`  | SQLAlchemy connection string               |
 
@@ -98,15 +98,24 @@ run.
 
 ### Optional: frontend on a separate dev server
 
-If you prefer a live-reload static server (e.g. VS Code Live Server on `:5500`)
-while the backend runs on `:5001`, open `frontend/config.js` and set:
+A live-reload static server (VS Code Live Server on `:5500`, or
+`python3 -m http.server 8000`) also works while the backend runs on `:5001`:
+`frontend/config.js` points API calls at `http://<host>:5001` automatically
+whenever the page is served from a local origin other than 5001 — including an
+IDE preview pane.
+
+If your backend runs on a different port, set the base explicitly in
+`frontend/config.js`:
 
 ```js
-window.UN1QUE_API_BASE = 'http://localhost:5001';
+window.UN1QUE_API_BASE = 'http://localhost:5002';
 ```
 
 The backend already sends permissive CORS headers for `/api/*`, so cross-origin
 calls work. Leave it as `''` when Flask serves the pages.
+
+> Do not use port `5000`: on macOS it belongs to the AirPlay Receiver, which
+> answers every request with a bare `403 Forbidden`.
 
 ---
 

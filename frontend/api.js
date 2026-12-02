@@ -38,6 +38,24 @@
   }
 
   /**
+   * Turn a bare HTTP status into a message that says how to fix the setup.
+   * Only used when the response body carries no {"message": ...} of its own.
+   */
+  function describeFailure(status) {
+    if (status === 403) {
+      return 'The server refused the request (403). On macOS, port 5000 is ' +
+        'used by the AirPlay Receiver, not by Un1que. Open the app at the ' +
+        'backend address instead (http://127.0.0.1:5001/).';
+    }
+    if (status === 501 || status === 404) {
+      return `Server error (${status}). The API address looks wrong — this page ` +
+        'is probably served by a static dev server. Open http://127.0.0.1:5001/ ' +
+        'or set window.UN1QUE_API_BASE in frontend/config.js.';
+    }
+    return `Server error (${status})`;
+  }
+
+  /**
    * Core request helper. Prefer get()/post()/del() below.
    * @param {string} path  e.g. "/api/parties" (leading slash recommended)
    * @param {object} [options]  fetch options; `json` is serialised as the body
@@ -74,7 +92,7 @@
     }
 
     if (!response.ok) {
-      const message = (data && data.message) || `Server error (${response.status})`;
+      const message = (data && data.message) || describeFailure(response.status);
       throw new ApiError(message, response.status);
     }
     if (data === null) {

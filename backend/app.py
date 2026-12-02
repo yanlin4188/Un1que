@@ -3,7 +3,7 @@ app.py — Flask entry point for Un1que.
 
 Run (from the repo root):
     python backend/app.py
-then open http://127.0.0.1:5000/  (the frontend/ folder is served from /)
+then open http://127.0.0.1:5001/  (the frontend/ folder is served from /)
 
 The database is SQLite at instance/party.db, created on first start.
 Set DATABASE_URL to use another database (e.g. PostgreSQL when deploying).

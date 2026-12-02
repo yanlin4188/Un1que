@@ -71,7 +71,7 @@ has a default, so **you can run with none of them set**. They are documented in
 | Variable | Default (if unset) | Purpose |
 |----------|--------------------|---------|
 | `HOST` | `127.0.0.1` | Address the server binds to. |
-| `PORT` | `5000` | Port the server listens on. |
+| `PORT` | `5001` | Port the server listens on. |
 | `FLASK_DEBUG` | `1` | `1` = reloader + debugger on; `0` = off. |
 | `DATABASE_URL` | `sqlite:///party.db` | SQLAlchemy connection string. SQLite path is relative to `instance/`. |
 
@@ -97,17 +97,20 @@ On startup the app runs `INSTANCE_DIR.mkdir(exist_ok=True)` then
 
 ### Ports and the frontend→backend address
 
-- **Backend default port is `5000`**, but all of this project's docs and the
-  manual test harnesses assume **`5001`**. Pick one and be consistent. The
-  commands below use `5001` to match everything else.
+- **Backend default port is `5001`** (`PORT` overrides it), and this project's
+  docs, config, and manual test harnesses all assume **`5001`**. Do **not** use
+  port `5000` on macOS: the AirPlay Receiver owns it and answers every request
+  with a bare `403 Forbidden`, which the UI reports as `Server error (403)`.
 - **Frontend is served by the backend** at the site root, so normally you open
   the same origin as the API (e.g. `http://127.0.0.1:5001/`) and **no address
   configuration is needed** — requests go to `/api/...` on the same origin.
 - The API base URL has exactly **one** config point: `frontend/config.js`
   → `window.UN1QUE_API_BASE`. Leave it `''` (same origin) for the normal setup.
-  Only set it to e.g. `http://localhost:5001` if you serve the frontend from a
-  **different** origin (Live Server on `:5500`, etc.). CORS for `/api/*` is
-  already permissive, so cross-origin works.
+  When the page is served from **any other loopback origin** (IDE preview pane,
+  Live Server on `:5500`, `python3 -m http.server 8000`, a stale `:5000` tab),
+  it targets `http://<host>:5001` automatically. Set it explicitly only when the
+  backend runs on a **different port**. CORS for `/api/*` is already permissive,
+  so cross-origin works.
 
 ---
 
@@ -172,7 +175,8 @@ curl -X POST http://127.0.0.1:5001/api/parties \
 |---------|--------------|-----|
 | `ModuleNotFoundError: No module named 'matcher'` | Ran the app/tests from the wrong directory, or imported `backend.app` as a package. | Run from the repo root as `python backend/app.py` and `python -m pytest backend`. |
 | `.env` changes seem ignored | `.env` is **not** auto-loaded. | Pass vars inline (`PORT=5001 python backend/app.py`) or `export` them. |
-| App starts on `5000`, but you expected `5001` | `PORT` defaults to `5000`; the docs assume `5001`. | Always set `PORT=5001` (or decide on `5000` and use it everywhere). |
+| App starts on `5000`, but you expected `5001` | `PORT` now defaults to `5001`; a `5000` binding means something set `PORT=5000`. | Unset `PORT` (or set `PORT=5001`) — port `5000` is held by the macOS AirPlay Receiver. |
+| UI shows `Server error (403)` (or `Server error (501)` when the frontend is on `:8000`) | The request went to the wrong origin: `5000` is the macOS AirPlay Receiver, and a static dev server or IDE preview pane cannot answer `/api/*`. | Open the app at `http://127.0.0.1:5001/`. If you serve the pages elsewhere (IDE preview, `:5500`/`:8000`), `frontend/config.js` now targets `:5001` automatically. |
 | `Address already in use` | Another process holds the port. | Use a different `PORT`, or free it (`lsof -i :5001` on macOS/Linux). |
 | Browser console: CORS error / request blocked | Frontend served from a different origin than the API without configuring the base URL. | Easiest: open the app from the backend's own origin (`http://127.0.0.1:5001/`). Or set `window.UN1QUE_API_BASE` in `frontend/config.js` to the backend origin. |
 | "Request timed out — is the backend running?" in the UI | Backend not started, or wrong port/base URL. | Start the backend; confirm `/api/health` responds; check `config.js`. |
@@ -190,10 +194,11 @@ startup ordering.
 
 **Findings — things to be aware of:**
 
-1. **Port mismatch (default vs. docs).** The code defaults `PORT` to **`5000`**,
-   while the README, onboarding steps, and the manual harnesses in
-   `tests/frontend/` all assume **`5001`**. Not a bug, but set `PORT=5001`
-   explicitly to match everything else.
+1. **Port 5000 is not usable on macOS.** The code defaults `PORT` to **`5001`**,
+   matching the README, onboarding steps, and the manual harnesses in
+   `tests/frontend/`. On macOS, port `5000` belongs to the AirPlay Receiver,
+   which answers every request with `403 Forbidden` — a 403 in the UI means the
+   request reached AirPlay, not Un1que.
 2. **`.env` is not loaded by the app.** `.env.example` exists for documentation,
    but there is no `python-dotenv` and no loader. Variables only take effect if
    exported/inlined in the shell. (Called out in §2.)
