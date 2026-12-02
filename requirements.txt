@@ -1,3 +1,12 @@
-Flask
-Flask-SQLAlchemy
-pytest
+# Backend runtime + test dependencies for Un1que.
+# Pinned to compatible-release ranges (installed versions as of this pin).
+
+# Web framework (also pulls in Werkzeug, Jinja2, click).
+Flask>=3.1,<4.0
+# ORM integration used by backend/database.py and models.py.
+Flask-SQLAlchemy>=3.1,<4.0
+# Imported directly in backend/app.py (werkzeug.exceptions.HTTPException).
+Werkzeug>=3.1,<4.0
+
+# --- Testing (dev) ---
+pytest>=8.0,<10.0

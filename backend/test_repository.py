@@ -42,7 +42,8 @@ def test_create_party_returns_party_with_code(app):
     with app.app_context():
         party = repo.create_party("Halloween Bash", "Alice", location="123 Main St")
         assert isinstance(party, Party)
-        assert len(party.code) == 6
+        assert len(party.code) == 9       # XXXX-XXXX: 8 chars + dash
+        assert party.code[4] == "-"
         assert party.title == "Halloween Bash"
         assert party.organizer_name == "Alice"
         assert party.location == "123 Main St"

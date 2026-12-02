@@ -1,3 +1,13 @@
+> ⚠️ **ARCHIVED — PROPOSED DESIGN, NOT THE CURRENT IMPLEMENTATION.**
+>
+> This document describes a planned refactor (tokens, password hashing,
+> organizer/kick flow, a `/judge` endpoint, client-side session helpers) that
+> was **never fully wired into the backend routes**. The live API is defined in
+> `backend/app.py`; the authoritative, up-to-date contract is
+> `contracts/api_contract.md`. Treat everything below as historical intent
+> only. Some database columns it mentions exist in `models.py` but are **not
+> used by any route yet** (see the contract's "not wired up" section).
+
 # Un1que Implementation Summary
 
 ## Overview

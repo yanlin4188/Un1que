@@ -147,10 +147,6 @@
 </head>
 
 <body>
-    <script>
-        window.BACKEND_URL = 'http://localhost:5001';
-    </script>
-
     <div class="container">
         <h1>🎃 Party Created! 🎃</h1>
         
@@ -177,6 +173,9 @@
             <button class="btn-finish" onclick="finishParty()">🏁 Finish Party</button>
         </div>
     </div>
+
+    <script src="config.js"></script>
+    <script src="api.js"></script>
 
     <script>
         /**
@@ -221,26 +220,11 @@
             }
 
             try {
-                const response = await fetch(window.BACKEND_URL + '/api/parties/' + code + '/finish', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
-                });
-
-                const data = await response.json();
-
-                if (data.success) {
-                    alert('🎉 Party finished! All guests have been notified.');
-                    // Clear session storage
-                    sessionStorage.clear();
-                    // Redirect to home
-                    window.location.href = 'index.html';
-                } else {
-                    alert('Error: ' + (data.message || 'Failed to finish party'));
-                }
+                await Un1queApi.post('/api/parties/' + encodeURIComponent(code) + '/finish');
+                alert('🎉 Party finished! All guests have been notified.');
+                sessionStorage.clear();
+                window.location.href = 'index.html';
             } catch (error) {
-                console.error('Error finishing party:', error);
                 alert('Error: ' + error.message);
             }
         }

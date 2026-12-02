@@ -213,22 +213,6 @@ def _check(party: Party, keywords: list[str], exclude_attendee_id: int | None) -
 
 api = Blueprint("api", __name__, url_prefix="/api")
 
-@api.before_request
-def log_request():
-    """Log all API requests for debugging"""
-    import sys
-    method = request.method
-    path = request.path
-    print(f"=== API REQUEST: {method} {path} ===", file=sys.stderr)
-    if request.method in ('POST', 'PUT', 'PATCH'):
-        try:
-            data = request.get_json(silent=True)
-            print(f"Body: {data}", file=sys.stderr)
-        except:
-            print(f"Body: (non-JSON)", file=sys.stderr)
-    print(f"Content-Type: {request.headers.get('Content-Type')}", file=sys.stderr)
-    print(f"Origin: {request.headers.get('Origin')}", file=sys.stderr)
-
 
 @api.get("/health")
 def health():
@@ -265,7 +249,7 @@ def join_party(code):
 def finish_party(code):
     """Delete a party and all its attendees. Organizer only."""
     party = _party_or_404(code)
-    repo.delete_party(party.id)
+    repo.delete_party(party.code)
     return ok(message="Party has been finished and deleted")
 
 
@@ -319,49 +303,6 @@ def judge_costume():
         saved=attendee is not None,
         **result.to_dict(),
     )
-
-
-@api.post("/parties/<code>/check-costume")
-def check_costume_collision(code):
-    """Check if costume keywords collide with existing costumes in party.
-    
-    Request:
-    {
-        "keywords": ["vampire", "cape", "red"]
-    }
-    
-    Response:
-    {
-        "success": true,
-        "collision": false,
-        "similar": [
-            {
-                "name": "Alice",
-                "keywords": ["vampire", "cape"],
-                "matching_keywords": ["vampire", "cape"]
-            }
-        ]
-    }
-    """
-    party = _party_or_404(code)
-    data = _json_body()
-    
-    # Get keywords from request
-    if "keywords" not in data:
-        raise ApiError("'keywords' is required")
-    
-    keywords = data["keywords"]
-    if not isinstance(keywords, list):
-        raise ApiError("'keywords' must be a list")
-    
-    if not keywords:
-        raise ApiError("At least one keyword is required")
-    
-    try:
-        result = repo.get_similar_costumes(code, keywords)
-        return ok(**result)
-    except ValueError as e:
-        raise ApiError(str(e))
 
 
 # ---------------------------------------------------------------------------

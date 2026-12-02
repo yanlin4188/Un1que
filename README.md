@@ -1,72 +1,164 @@
 # Un1que
 
-Costume collision detection system for parties.
+Costume clash detection for parties. An organizer creates a party and shares a
+code; guests join, describe their costume, and the backend tells each guest
+whether their costume is **unique**, **similar**, or a **clash** with someone
+else — without ever revealing what other guests are wearing.
 
-## Quick Start
+- **Backend:** Flask + Flask-SQLAlchemy (SQLite by default).
+- **Frontend:** static HTML/CSS/vanilla JS, served by the same Flask app.
+- **Matching:** pure-Python keyword matcher (`backend/matcher.py`), no external
+  services.
 
-**Terminal 1** - Backend:
+---
+
+## Project structure
+
+```
+Un1que/
+├── backend/                 # Flask API + matching logic
+│   ├── app.py               # Routes, validation, app factory, serves frontend/
+│   ├── repository.py        # All DB reads/writes (the data-access layer)
+│   ├── models.py            # SQLAlchemy models: Party, Attendee
+│   ├── matcher.py           # Pure costume-matching functions (no Flask/DB)
+│   ├── database.py          # Shared SQLAlchemy db instance
+│   └── test_*.py            # pytest suite (app / repository / matcher)
+├── frontend/                # Static pages served at the site root
+│   ├── index.html           # Landing page
+│   ├── create_room.html/.js # Organizer creates a party
+│   ├── party_created.html   # Shows the party code + "Finish Party"
+│   ├── join_room.html/.js   # Guest joins with a code + name
+│   ├── costume_check.html/.js  # Guest submits costume, sees the result
+│   ├── config.js            # Single place to set the API base URL
+│   ├── api.js               # Shared request layer (Un1queApi)
+│   ├── room_session.js      # Session helpers (not wired into pages yet)
+│   ├── style.css
+│   └── images/
+├── contracts/
+│   └── api_contract.md      # Source of truth for the HTTP API
+├── docs/archive/            # Historical design notes (NOT current behavior)
+├── tests/frontend/          # Manual browser smoke-test harnesses
+├── instance/party.db        # SQLite database (auto-created, git-ignored)
+├── requirements.txt
+├── .env.example
+└── AGENTS.md                # Rules for anyone (human or AI) changing this repo
+```
+
+---
+
+> New here or setting up on a fresh machine? See the step-by-step
+> [`docs/ONBOARDING.md`](docs/ONBOARDING.md) for a zero-to-running walkthrough
+> plus a troubleshooting table.
+
+## Prerequisites
+
+- Python 3.11+ (developed against 3.14; 3.10 is the hard minimum)
+- A virtual environment is recommended.
+
+## Setup
+
 ```bash
-cd /Users/tim_gu/Documents/GitHub/Un1que
-PORT=5001 python3 backend/app.py
+# From the repo root:
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-**Terminal 2** - Frontend:
-```bash
-cd /Users/tim_gu/Documents/GitHub/Un1que/frontend
-python3 -m http.server 8000
-```
+### Environment configuration
 
-**Browser**: http://localhost:8000
-
-## Features
-
-- **Organizer**: Create party with 8-char code (XXXX-XXXX), finish party
-- **Guest**: Join party, enter costume keywords, check for collisions
-- **Collision Detection**: Clash (exact match), Similar (partial match), Unique (no match)
-- **Auto Kick-out**: Guests notified with modal when party finishes
-
-## Testing
+Copy the example env file and adjust if needed (all values have sensible
+defaults, so this step is optional for local dev):
 
 ```bash
-# Run all tests
-python3 -m pytest backend/test_app.py -v
+cp .env.example .env
 ```
 
-## Project Structure
+| Variable       | Default               | Purpose                                    |
+|----------------|-----------------------|--------------------------------------------|
+| `HOST`         | `127.0.0.1`           | Address the server binds to                |
+| `PORT`         | `5000`                | Port the server listens on                 |
+| `FLASK_DEBUG`  | `1`                   | `1` = reloader/debugger on, `0` = off      |
+| `DATABASE_URL` | `sqlite:///party.db`  | SQLAlchemy connection string               |
 
-```
-frontend/          # Static HTML/CSS/JS
-  ├── index.html
-  ├── create_room.html
-  ├── party_created.html
-  ├── join_room.html
-  ├── costume_check.html
-  └── *.js
+---
 
-backend/           # Flask API
-  ├── app.py
-  ├── repository.py
-  ├── models.py
-  ├── matcher.py
-  ├── database.py
-  └── test_*.py
+## Running
 
-instance/
-  └── party.db    # SQLite (auto-created)
+The Flask app serves the frontend itself, so **one process runs everything**:
 
-requirements.txt   # Dependencies
+```bash
+# From the repo root, with the venv active:
+PORT=5001 python backend/app.py
 ```
 
-## API Endpoints
+Then open **http://127.0.0.1:5001/** in your browser.
 
-- `POST /api/parties` - Create party
-- `GET /api/parties/{code}` - Get party info
-- `POST /api/parties/{code}/join` - Join party
-- `POST /api/parties/{code}/attendees/{id}/costume` - Check costume
-- `POST /api/parties/{code}/finish` - Finish party (delete all data)
+The SQLite database is created automatically at `instance/party.db` on first
+run.
 
-## Status
+### Optional: frontend on a separate dev server
 
-✅ All features implemented
-✅ 21/21 tests passing
-✅ Database cleanup working
+If you prefer a live-reload static server (e.g. VS Code Live Server on `:5500`)
+while the backend runs on `:5001`, open `frontend/config.js` and set:
+
+```js
+window.UN1QUE_API_BASE = 'http://localhost:5001';
+```
+
+The backend already sends permissive CORS headers for `/api/*`, so cross-origin
+calls work. Leave it as `''` when Flask serves the pages.
+
+---
+
+## Running the tests
+
+The automated suite is Python/pytest and uses an in-memory database, so it
+touches nothing on disk:
+
+```bash
+# From the repo root:
+python -m pytest backend -q
+
+# Or a single file, verbose:
+python -m pytest backend/test_app.py -v
+```
+
+Manual browser smoke tests live in `tests/frontend/` (see the README there).
+
+---
+
+## How it works (flow)
+
+1. **Create** — `create_room.html` posts to `POST /api/parties`; the organizer
+   becomes the first attendee. The response includes a party code in
+   `XXXX-XXXX` form (8 alphanumeric chars + a dash).
+2. **Join** — `join_room.html` posts name + code to
+   `POST /api/parties/<code>/join`.
+3. **Check** — `costume_check.html` posts a costume to
+   `POST /api/parties/<code>/attendees/<id>/costume`, which saves keywords and
+   returns a uniqueness result (`unique` / `similar` / `clash`). Guests poll
+   `GET /api/parties/<code>` and are notified if the organizer finishes it.
+4. **Finish** — `party_created.html` calls `POST /api/parties/<code>/finish`,
+   which hard-deletes the party and all attendees.
+
+The full request/response shapes are documented in
+[`contracts/api_contract.md`](contracts/api_contract.md).
+
+---
+
+## API endpoints (summary)
+
+| Method      | Path                                              | Purpose                          |
+|-------------|---------------------------------------------------|----------------------------------|
+| GET         | `/api/health`                                     | Liveness check                   |
+| POST        | `/api/parties`                                    | Create a party (+ organizer)     |
+| GET         | `/api/parties/<code>`                             | Party details / code check       |
+| POST        | `/api/parties/<code>/join`                        | Join a party                     |
+| POST        | `/api/parties/<code>/finish`                      | Delete the party + attendees     |
+| PATCH/PUT/POST | `/api/parties/<code>/attendees/<id>/rsvp`      | Update RSVP status               |
+| POST/PUT    | `/api/parties/<code>/attendees/<id>/costume`      | Save + check a costume           |
+| GET         | `/api/parties/<code>/attendees/<id>/costume`      | Re-check the saved costume       |
+| POST        | `/judge-costume`                                  | Save/preview costume (form flow) |
+
+Codes are case-insensitive and dashes/spaces are ignored on input, so
+`abc1-23de` and `ABC123DE` reach the same party.

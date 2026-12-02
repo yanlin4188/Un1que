@@ -1,3 +1,10 @@
+> ⚠️ **ARCHIVED — PROPOSED DESIGN, NOT THE CURRENT IMPLEMENTATION.**
+>
+> The endpoints below (password_hash, `X-Attendee-Token` auth, `/judge`,
+> kick-attendee, soft-delete party) were **never implemented** in
+> `backend/app.py`. They do not match the live routes. For the real, current
+> API see `contracts/api_contract.md`. Kept only as historical design notes.
+
 # Backend API Endpoints to Implement
 
 This file outlines the Flask routes that need to be added/updated in `app.py` to support the new frontend flow.

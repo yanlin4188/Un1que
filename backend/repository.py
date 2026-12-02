@@ -19,10 +19,16 @@ from models import Attendee, Party
 # Internal helpers
 # ---------------------------------------------------------------------------
 
-def _generate_code(length: int = 6) -> str:
-    """Return a random uppercase alphanumeric code, e.g. 'A3KZ91'."""
+def _generate_code() -> str:
+    """Return a random dashed party code, e.g. 'A3KZ-91QD' (XXXX-XXXX)."""
     chars = string.ascii_uppercase + string.digits
-    return "".join(random.choices(chars, k=length))
+    raw = "".join(random.choices(chars, k=8))
+    return f"{raw[:4]}-{raw[4:]}"
+
+
+def _normalize_code(code: str) -> str:
+    """'a3kz-91qd ' -> 'A3KZ91QD' (uppercase, alphanumeric only)."""
+    return "".join(ch for ch in (code or "") if ch.isalnum()).upper()
 
 
 def _unique_code() -> str:
@@ -62,12 +68,26 @@ def get_party_by_code(code: str) -> Party | None:
     """
     Return the Party with the given invite code, or None if not found.
 
+    The lookup ignores case and any dashes/spaces, so "a3kz-91qd" and
+    "A3KZ91QD" both find the party stored as "A3KZ-91QD".
+
     Example:
-        party = get_party_by_code("A3KZ91")
+        party = get_party_by_code("A3KZ-91QD")
         if party is None:
             return "Invalid code", 404
     """
-    return Party.query.filter_by(code=code.upper()).first()
+    wanted = _normalize_code(code)
+    if not wanted:
+        return None
+    # First try the fast exact match (stored dashed form, already upper-cased).
+    party = Party.query.filter_by(code=code.upper()).first()
+    if party is not None:
+        return party
+    # Fall back to normalized comparison for messy input (no dash, lower-case…).
+    return next(
+        (p for p in Party.query.all() if _normalize_code(p.code) == wanted),
+        None,
+    )
 
 
 # ---------------------------------------------------------------------------
