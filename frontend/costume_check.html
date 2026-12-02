@@ -237,6 +237,32 @@
             transform: scale(1.05);
             box-shadow: 0 0 20px rgba(255, 140, 0, 0.5);
         }
+
+        .finish-button-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .finish-button-container button {
+            background: linear-gradient(45deg, #d9534f, #c9302c);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: auto;
+            margin: 0;
+        }
+
+        .finish-button-container button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(217, 83, 79, 0.5);
+        }
     </style>
 </head>
 
@@ -274,6 +300,23 @@
             <p>Thank you for attending!</p>
             <button onclick="goHome()">Back to Home</button>
         </div>
+    </div>
+
+    <!-- Modal for entering finish code to finish party -->
+    <div id="finishModal" class="modal">
+        <div class="modal-content">
+            <h2>⚠️ Finish Party?</h2>
+            <p>Enter the 3-digit finish code to finish the party.</p>
+            <p>All guests will be kicked out.</p>
+            <input type="text" id="finishCodeInput" placeholder="Enter 3-digit finish code" maxlength="3" style="border: 2px solid #5a2d7a; border-radius: 8px; padding: 10px; font-size: 16px; width: 100%; box-sizing: border-box; margin: 15px 0;">
+            <button onclick="submitFinishParty()" style="background: #d9534f; margin-top: 10px;">Yes, Finish Party</button>
+            <button onclick="closeFinishModal()" style="background: #5a2d7a; margin-top: 10px;">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Finish party button (bottom right) -->
+    <div class="finish-button-container">
+        <button onclick="openFinishModal()">🏁 Finish Party</button>
     </div>
 
     <script src="config.js"></script>

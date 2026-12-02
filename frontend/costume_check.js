@@ -119,3 +119,59 @@ window.addEventListener('load', () => {
 window.addEventListener('beforeunload', () => {
     if (partyCheckInterval) clearInterval(partyCheckInterval);
 });
+
+/**
+ * Open the finish party modal.
+ */
+function openFinishModal() {
+    document.getElementById('finishModal').style.display = 'block';
+    document.getElementById('finishCodeInput').focus();
+}
+
+/**
+ * Close the finish party modal.
+ */
+function closeFinishModal() {
+    document.getElementById('finishModal').style.display = 'none';
+    document.getElementById('finishCodeInput').value = '';
+}
+
+/**
+ * Submit the finish code and finish the party.
+ */
+async function submitFinishParty() {
+    const finishCode = document.getElementById('finishCodeInput').value.trim();
+
+    if (!finishCode) {
+        alert('Please enter the 3-digit finish code.');
+        return;
+    }
+
+    try {
+        const data = await Un1queApi.post(`/api/parties/finish/${finishCode}`, {});
+        
+        if (data.success) {
+            closeFinishModal();
+            alert('Party finished! All guests kicked out.');
+            sessionStorage.clear();
+            window.location.href = 'index.html';
+        } else {
+            alert(data.message || 'Failed to finish party.');
+        }
+    } catch (error) {
+        if (error.status === 404) {
+            alert('Finish code not found. Please double-check it.');
+        } else {
+            alert(error.message || 'Error finishing party.');
+        }
+        document.getElementById('finishCodeInput').value = '';
+    }
+}
+
+// Close modal when clicking outside
+window.onclick = function (event) {
+    const modal = document.getElementById('finishModal');
+    if (event.target === modal) {
+        closeFinishModal();
+    }
+};
