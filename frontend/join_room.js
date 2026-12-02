@@ -28,22 +28,11 @@ async function joinParty() {
         );
 
         if (data.attendee && data.attendee.id) {
-            // Check if this is the organizer rejoining their own party
-            const isOrganizer = data.party.organizer_name === guestName;
-            
-            // Pass the party context
+            // Pass the party context to the costume-check page.
             sessionStorage.setItem('partyCode', data.party.code);
             sessionStorage.setItem('attendeeId', data.attendee.id);
-            
-            if (isOrganizer) {
-                // Organizer rejoining: go back to room page
-                sessionStorage.setItem('organizerName', guestName);
-                window.location.href = 'room.html';
-            } else {
-                // Guest joining: go to costume-check page
-                sessionStorage.setItem('guestName', guestName);
-                window.location.href = 'costume_check.html';
-            }
+            sessionStorage.setItem('guestName', guestName);
+            window.location.href = 'costume_check.html';
         } else {
             messageDiv.innerHTML = `<span style="color: #d9534f;">❌ Error: ${data.message || 'Unknown error'}</span>`;
         }
