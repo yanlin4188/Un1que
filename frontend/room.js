@@ -31,8 +31,9 @@ function loadRoom() {
     return;
   }
 
-  // Display the party code
+  // Display the party code and finish code (same value)
   document.getElementById('partyCode').textContent = partyCode;
+  document.getElementById('finishCode').textContent = partyCode;
 
   // Fetch and display members once, then set up polling
   fetchAndDisplayMembers();
