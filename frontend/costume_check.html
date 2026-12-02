@@ -264,11 +264,6 @@
             <div class="result-title">Results:</div>
             <div id="resultContent"></div>
         </div>
-
-        <!-- Finish party button (only for organizer who rejoined) -->
-        <div id="finishButtonContainer" style="display: none; margin-top: 20px;">
-            <button onclick="confirmFinishParty()" style="background: linear-gradient(45deg, #d9534f, #c9302c);">🏁 Finish Party</button>
-        </div>
     </div>
 
     <!-- Modal for party finished -->
@@ -278,18 +273,6 @@
             <p>The organizer has ended the party.</p>
             <p>Thank you for attending!</p>
             <button onclick="goHome()">Back to Home</button>
-        </div>
-    </div>
-
-    <!-- Modal for entering password to finish party -->
-    <div id="passwordModal" class="modal">
-        <div class="modal-content">
-            <h2>⚠️ Finish Party?</h2>
-            <p>Enter the 3-digit password to finish the party.</p>
-            <p>All guests will be kicked out.</p>
-            <input type="text" id="finishPasswordInput" placeholder="Enter 3-digit password" maxlength="3" style="border: 2px solid #5a2d7a; border-radius: 8px; padding: 10px; font-size: 16px; width: 100%; box-sizing: border-box; margin: 15px 0;">
-            <button onclick="submitFinishParty()" style="background: #d9534f; margin-top: 10px;">Yes, Finish Party</button>
-            <button onclick="closePasswordModal()" style="background: #5a2d7a; margin-top: 10px;">Cancel</button>
         </div>
     </div>
 
