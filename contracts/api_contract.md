@@ -42,7 +42,8 @@ Returned by create / get / join.
 
 | Field            | Type                  | Notes                                             |
 |------------------|-----------------------|---------------------------------------------------|
-| `code`           | string                | `XXXX-XXXX` form.                                 |
+| `code`           | string                | `XXXX-XXXX` form (party join code).               |
+| `finish_code`    | string                | 3-digit numeric code (e.g. `"742"`). Finish only. |
 | `title`          | string                |                                                   |
 | `organizer_name` | string                |                                                   |
 | `location`       | string \| null        |                                                   |
@@ -148,6 +149,19 @@ Hard-delete the party and all its attendees (cascade). Guests polling
 
 > No authentication today — any caller who knows the code can finish the party.
 > See "Known gaps" below.
+
+---
+
+### POST `/api/parties/finish/<finish_code>`
+Hard-delete a party using the 3-digit finish code (instead of party code).
+All attendees are deleted (cascade). Guests polling `GET /api/parties/<code>` 
+will then receive 404.
+
+**Request body**
+(empty)
+
+- **200** → `{"success": true, "message": "Party has been finished and deleted"}`
+- **404** → no party with that finish code.
 
 ---
 

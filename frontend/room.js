@@ -23,6 +23,7 @@ const POLL_INTERVAL_MS = 2000;
  */
 function loadRoom() {
   const partyCode = sessionStorage.getItem('partyCode');
+  const finishCode = sessionStorage.getItem('finishCode');
   const organizerName = sessionStorage.getItem('organizerName');
 
   if (!partyCode || !organizerName) {
@@ -31,9 +32,9 @@ function loadRoom() {
     return;
   }
 
-  // Display the party code and finish code (same value)
+  // Display the party code and finish code
   document.getElementById('partyCode').textContent = partyCode;
-  document.getElementById('finishCode').textContent = partyCode;
+  document.getElementById('finishCode').textContent = finishCode || '000';
 
   // Fetch and display members once, then set up polling
   fetchAndDisplayMembers();

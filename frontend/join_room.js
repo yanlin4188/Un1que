@@ -60,7 +60,7 @@ async function finishParty() {
 
     try {
         const data = await Un1queApi.post(
-            `/api/parties/${encodeURIComponent(finishCode)}/finish`,
+            `/api/parties/finish/${encodeURIComponent(finishCode)}`,
             {}
         );
 
@@ -74,7 +74,7 @@ async function finishParty() {
         }
     } catch (error) {
         const msg = error.status === 404
-            ? 'Party not found — double-check the finish code.'
+            ? 'Finish code not found — double-check it.'
             : error.message;
         finishMessageDiv.innerHTML = `<span style="color: #d9534f;">❌ ${msg}</span>`;
     }

@@ -176,6 +176,14 @@ def _attendee_or_404(party: Party, attendee_id) -> Attendee:
     return attendee
 
 
+def _party_by_finish_code_or_404(finish_code: str) -> Party:
+    """Look up party by finish_code (3-digit code)."""
+    party = Party.query.filter_by(finish_code=finish_code).first()
+    if party is None:
+        raise ApiError("No party found with that finish code", 404)
+    return party
+
+
 def attendee_to_dict(a: Attendee) -> dict:
     """Your own guest record. Never includes costume keywords."""
     return {"id": a.id, "name": a.name, "status": a.status, "has_costume": bool(a.costume_keywords)}
@@ -186,6 +194,7 @@ def party_to_dict(p: Party) -> dict:
     attendees = sorted(p.attendees, key=lambda a: a.id)
     return {
         "code": p.code,
+        "finish_code": p.finish_code,
         "title": p.title,
         "organizer_name": p.organizer_name,
         "location": p.location,
@@ -249,6 +258,14 @@ def join_party(code):
 def finish_party(code):
     """Delete a party and all its attendees. Organizer only."""
     party = _party_or_404(code)
+    repo.delete_party(party.code)
+    return ok(message="Party has been finished and deleted")
+
+
+@api.post("/parties/finish/<finish_code>")
+def finish_party_by_code(finish_code):
+    """Delete a party using the 3-digit finish code."""
+    party = _party_by_finish_code_or_404(finish_code)
     repo.delete_party(party.code)
     return ok(message="Party has been finished and deleted")
 

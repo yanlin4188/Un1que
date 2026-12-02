@@ -27,6 +27,7 @@ async function createParty() {
         if (data.party && data.party.code) {
             // Store party info in sessionStorage for the room page
             sessionStorage.setItem('partyCode', data.party.code);
+            sessionStorage.setItem('finishCode', data.party.finish_code);
             sessionStorage.setItem('attendeeId', data.attendee.id);
             sessionStorage.setItem('organizerName', organizerName);
             

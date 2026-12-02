@@ -40,6 +40,20 @@ def _unique_code() -> str:
     raise RuntimeError("Could not generate a unique party code after 10 attempts.")
 
 
+def _generate_finish_code() -> str:
+    """Return a random 3-digit code (e.g. '123')."""
+    return str(random.randint(0, 999)).zfill(3)
+
+
+def _unique_finish_code() -> str:
+    """Keep generating until we find a unique 3-digit finish code."""
+    for _ in range(100):
+        code = _generate_finish_code()
+        if not Party.query.filter_by(finish_code=code).first():
+            return code
+    raise RuntimeError("Could not generate a unique finish code after 100 attempts.")
+
+
 # ---------------------------------------------------------------------------
 # Party functions
 # ---------------------------------------------------------------------------
@@ -50,7 +64,8 @@ def create_party(title: str, organizer_name: str, location: str = None, starts_a
 
     Example:
         party = create_party("Halloween Bash", "Alice", location="123 Main St")
-        print(party.code)   # e.g. "A3KZ91"
+        print(party.code)         # e.g. "A3KZ91QD"
+        print(party.finish_code)  # e.g. "742"
     """
     party = Party(
         code=_unique_code(),
@@ -58,6 +73,7 @@ def create_party(title: str, organizer_name: str, location: str = None, starts_a
         organizer_name=organizer_name,
         location=location,
         starts_at=starts_at,
+        finish_code=_unique_finish_code(),
     )
     db.session.add(party)
     db.session.commit()
