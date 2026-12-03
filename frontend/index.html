@@ -92,9 +92,9 @@
             });
         });
 
-        // Blink both eyes together: a blink starts every 1.5s and lasts 0.5s.
+        // Blink both eyes together: a quick blink starts every 1.5s.
         const BLINK_INTERVAL = 1500;
-        const BLINK_DURATION = 500;
+        const BLINK_DURATION = 200;
 
         function blink() {
             eyes.forEach((eye) => eye.classList.add('blinking'));

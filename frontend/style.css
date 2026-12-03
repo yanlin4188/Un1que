@@ -142,16 +142,59 @@ hr {
     justify-content: center;
     box-shadow: 0 0 25px rgba(255, 140, 30, 0.45), inset 0 0 12px rgba(0, 0, 0, 0.35);
     position: relative;
-    transform-origin: center;
-    transition: transform 0.09s ease-in-out;
+    /* Clips the pupil and the eyelids to the eyeball. The eyeball itself never
+       changes size - blinking only slides the lids across it. */
+    overflow: hidden;
 }
 
-.eye.blinking {
-    transform: scaleY(0.08);
+/* Eyelids: pink, skin-toned half-circles. Each one is a half-disc whose curved
+   edge matches the eyeball's outline, so sliding it in covers exactly a
+   horizontal slice of the eye - no sclera shows above or below it - and a
+   closed eye reads as two neat half-circles meeting at one crease. */
+.eye::before,
+.eye::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: calc(50% + 1px);
+    z-index: 2;
+    pointer-events: none;
+    background: radial-gradient(90% 110% at 50% 0%, #ffe4ea 0%, #f8b6c5 55%, #e495a9 100%);
+    /* The open state is the default one, so this timing is the reopening. */
+    transition: transform 0.09s ease-out;
+}
+
+.eye::before {                      /* upper lid, a half-circle from the top */
+    top: 0;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    transform: translateY(-130%);
+    box-shadow: inset 0 8px 12px -6px rgba(140, 50, 70, 0.4);
+}
+
+.eye::after {                       /* lower lid, a half-circle from the bottom */
+    bottom: 0;
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    transform: translateY(130%);
+    background: radial-gradient(90% 110% at 50% 100%, #ffe4ea 0%, #f5aebf 55%, #dd8ea2 100%);
+    box-shadow: inset 0 -8px 12px -6px rgba(140, 50, 70, 0.42),
+                0 -3px 8px -2px rgba(150, 60, 85, 0.45);
+}
+
+/* Closing is quicker than opening, like a real blink: 60ms shut, 90ms open.
+   The two lids overlap by ~2px when shut, so the sclera never peeks through. */
+.eye.blinking::before,
+.eye.blinking::after {
+    transform: translateY(0);
+    transition-duration: 0.06s;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .eye {
+    /* Must also cover the .blinking rules, which are more specific. */
+    .eye::before,
+    .eye::after,
+    .eye.blinking::before,
+    .eye.blinking::after {
         transition: none;
     }
 }
