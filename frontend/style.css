@@ -110,3 +110,47 @@ hr {
 .reaper:hover {
     transform: scale(1.05) rotate(-2deg);
 }
+
+.banner {
+    align-items: center;
+    justify-content: center;
+}
+
+.eyes {
+    display: flex;
+    gap: 30px;
+    z-index: 2;
+}
+
+.eye {
+    width: 90px;
+    height: 90px;
+    background: #f4e8c1;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 25px rgba(255, 140, 30, 0.45), inset 0 0 12px rgba(0, 0, 0, 0.35);
+    position: relative;
+    transform-origin: center;
+    transition: transform 0.09s ease-in-out;
+}
+
+.eye.blinking {
+    transform: scaleY(0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .eye {
+        transition: none;
+    }
+}
+
+.pupil {
+    width: 36px;
+    height: 36px;
+    background: radial-gradient(circle at 35% 35%, #444, #000 70%);
+    border-radius: 50%;
+    transition: transform 0.08s ease-out;
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+}

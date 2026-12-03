@@ -25,7 +25,12 @@
 </head>
 
 <body>
-    <div class="banner"></div>
+    <div class="banner">
+        <div class="eyes">
+            <div class="eye"><div class="pupil"></div></div>
+            <div class="eye"><div class="pupil"></div></div>
+        </div>
+    </div>
     <div class="ribbon"></div>
     
     <div class="main_container">
@@ -63,6 +68,45 @@
         document.addEventListener('mouseenter', () => {
             mouseGlow.style.display = 'block';
         });
+
+        // Use the midpoint between both eyes as one shared reference point.
+        // Both pupils receive the same offset, so their movement is identical.
+        const eyes = document.querySelectorAll('.eye');
+        const pupils = document.querySelectorAll('.pupil');
+        const eyesGroup = document.querySelector('.eyes');
+
+        document.addEventListener('mousemove', (e) => {
+            const groupRect = eyesGroup.getBoundingClientRect();
+            const centerX = groupRect.left + groupRect.width / 2;
+            const centerY = groupRect.top + groupRect.height / 2;
+            const angle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+
+            const eyeRect = eyes[0].getBoundingClientRect();
+            const maxOffset = (eyeRect.width / 2) - (pupils[0].offsetWidth / 2) - 6;
+            const x = Math.cos(angle) * maxOffset;
+            const y = Math.sin(angle) * maxOffset;
+            const sharedTransform = `translate(${x}px, ${y}px)`;
+
+            pupils.forEach((pupil) => {
+                pupil.style.transform = sharedTransform;
+            });
+        });
+
+        // Blink both eyes together: a blink starts every 1.5s and lasts 0.5s.
+        const BLINK_INTERVAL = 1500;
+        const BLINK_DURATION = 500;
+
+        function blink() {
+            eyes.forEach((eye) => eye.classList.add('blinking'));
+
+            setTimeout(() => {
+                eyes.forEach((eye) => eye.classList.remove('blinking'));
+            }, BLINK_DURATION);
+        }
+
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            setInterval(blink, BLINK_INTERVAL);
+        }
     </script>
 </body>
 
