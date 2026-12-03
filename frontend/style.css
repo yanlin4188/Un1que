@@ -9,11 +9,20 @@
         url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" /></filter><rect width="100" height="100" fill="%23000" /><rect width="100" height="100" fill="%23fff" opacity="0.02" filter="url(%23noise)" /></svg>');
     background-attachment: fixed;
     min-height: 20vh;
+    /* Full width without the 100vw hack: 100vw includes the vertical scrollbar,
+       so the banner ended up wider than the page and had to be pulled back with
+       a negative margin. 100% matches the body's inner width exactly. */
     width: 100%;
+    align-self: stretch;
+    box-sizing: border-box;
 }
 
 .ribbon{
     width: 100%;
+    /* Keeps the 20px side padding inside the 100% width. With the default
+       content-box the ribbon is 40px wider than the page, which makes the whole
+       document horizontally scrollable and leaves a gap beside the banner. */
+    box-sizing: border-box;
     padding: 15px 20px;
     background: linear-gradient(90deg, #5a2d7a 0%, #4a2060 50%, #5a2d7a 100%);
     display: flex;
@@ -36,6 +45,7 @@ body {
     justify-content: center;
     flex-direction: column;
     margin: 0;
+    padding: 0;
     /*font-family: 'UnifrakturMaguntia', 'Blackletter', 'Fraktur', 'Old English Text', serif;*/
 }
 
@@ -101,7 +111,7 @@ hr {
     width: 200px;
     max-width: 50%;
     height: auto;
-    margin: 15px auto 20px;
+    margin: 10px auto 10px;
     border-radius: 16px;
     box-shadow: 0 0 30px rgba(90, 45, 122, 0.6), 0 0 60px rgba(255, 140, 30, 0.25);
     transition: transform 0.3s ease;
@@ -153,4 +163,34 @@ hr {
     border-radius: 50%;
     transition: transform 0.08s ease-out;
     box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------------------------------------------------------------------------
+   Landing page only (index.html marks its <body> with class="landing").
+   Adds vertical room so the page fills the window instead of sitting in the
+   top half, and keeps the scroll position reachable when it runs past it.
+   --------------------------------------------------------------------------- */
+body.landing {
+    min-height: 100vh;
+    min-height: 100dvh;
+    /* `safe` keeps the banner reachable if the content outgrows the window;
+       browsers without it fall back to the body's `center`. */
+    justify-content: safe center;
+}
+
+.landing .banner {
+    min-height: 26vh;
+}
+
+.landing .main_container {
+    padding-top: 38px;
+    padding-bottom: 48px;
+}
+
+.landing .reaper {
+    margin: 28px auto 32px;
+}
+
+.landing .btn_group {
+    margin-top: 26px;
 }
