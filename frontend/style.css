@@ -95,3 +95,18 @@ hr {
     background: linear-gradient(45deg, orange, brown);
     transform: scale(1.05);
 }
+
+.reaper {
+    display: block;
+    width: 260px;
+    max-width: 70%;
+    height: auto;
+    margin: 20px auto 30px;
+    border-radius: 16px;
+    box-shadow: 0 0 30px rgba(90, 45, 122, 0.6), 0 0 60px rgba(255, 140, 30, 0.25);
+    transition: transform 0.3s ease;
+}
+
+.reaper:hover {
+    transform: scale(1.05) rotate(-2deg);
+}
