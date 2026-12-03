@@ -12,7 +12,6 @@
     width: 100vw;
     margin-left: calc(-50vw + 50%);
     position: relative;
-    left: -8px;
 }
 
 .ribbon{
@@ -39,6 +38,7 @@ body {
     justify-content: center;
     flex-direction: column;
     margin: 0;
+    padding: 0;
     /*font-family: 'UnifrakturMaguntia', 'Blackletter', 'Fraktur', 'Old English Text', serif;*/
 }
 
