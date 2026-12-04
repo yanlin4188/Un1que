@@ -36,5 +36,10 @@ dist/
 .DS_Store
 Thumbs.db
 
+# Kiro specs, hooks, and steering must stay committed (submission requirement).
+# Keep this negation after any broader ignore pattern.
+!.kiro/
+!.kiro/**
+
 # Logs
 *.log

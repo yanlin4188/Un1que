@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run backend tests on save",
+      "trigger": "PostFileSave",
+      "description": "Keeps the pytest suite green (AGENTS.md rule 3) by running it whenever a backend Python file is saved.",
+      "matcher": "backend/.*\\.py$",
+      "action": {
+        "type": "command",
+        "command": ".venv/bin/python -m pytest backend -q",
+        "timeout": 120
+      }
+    }
+  ]
+}
